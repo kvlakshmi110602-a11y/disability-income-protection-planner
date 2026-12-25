@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Disability Income Protection Planner — sample-data demo</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 960px; padding: 0 1rem; color: #16130e; background: #f6f4ef; }
+  h1 { font-size: 1.8rem; } .accent { color: #c8102e; }
+  form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+  label { display: block; font-weight: 600; margin-bottom: .25rem; }
+  input { width: 100%; padding: .5rem; font-size: 1rem; box-sizing: border-box; }
+  input:focus-visible { outline: 3px solid #c8102e; outline-offset: 2px; }
+  table { border-collapse: collapse; width: 100%; background: #fff; }
+  caption { text-align: left; font-weight: 600; padding: .5rem 0; }
+  th, td { border: 1px solid #16130e; padding: .5rem; text-align: left; }
+  .best { background: #fdeef1; font-weight: 600; }
+  .warn { color: #8a0c20; }
+</style>
+</head>
+<body>
+<h1>Disability Income <span class="accent">Protection Planner</span></h1>
+<p>Sample-data demo by Venkata Lakshmi Kothapalli, Full Stack Developer (United States).
+Simplified educational model — not insurance advice. Contact: vlakshmik1106@gmail.com</p>
+
+<form id="profile-form" aria-label="Your income protection profile">
+  <div><label for="income">Monthly income ($)</label><input id="income" type="number" min="0" value="7500" /></div>
+  <div><label for="expenses">Monthly expenses ($)</label><input id="expenses" type="number" min="0" value="4800" /></div>
+  <div><label for="savings">Savings you could spend ($)</label><input id="savings" type="number" min="0" value="14400" /></div>
+  <div><label for="existing">Existing monthly disability benefit ($)</label><input id="existing" type="number" min="0" value="0" /></div>
+  <div><label for="target">Target income replacement (%)</label><input id="target" type="number" min="10" max="80" value="60" /></div>
+</form>
+
+<p id="summary" aria-live="polite">Loading comparison…</p>
+<div id="warnings"></div>
+<div id="results"></div>
+
+<script>
+const money = (c) => "$" + (c / 100).toLocaleString("en-US");
+const fields = ["income", "expenses", "savings", "existing", "target"];
+
+async function refresh() {
+  const v = Object.fromEntries(fields.map((f) => [f, Number(document.getElementById(f).value)]));
+  const profile = {
+    monthlyIncomeCents: Math.round(v.income * 100),
+    monthlyExpensesCents: Math.round(v.expenses * 100),
+    savingsCents: Math.round(v.savings * 100),
+    existingMonthlyBenefitCents: Math.round(v.existing * 100),
+    targetReplacementPercent: v.target,
+  };
+  const res = await fetch("/api/compare", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(profile) });
+  const data = await res.json();
+  const summary = document.getElementById("summary");
+  if (!res.ok) {
+    summary.textContent = "Please fix: " + Object.values(data.errors || {}).join(" ");
+    document.getElementById("results").innerHTML = "";
+    return;
+  }
+  const a = data.analysis;
+  const best = data.comparison.find((c) => c.isBest);
+  summary.textContent =
+    `Target benefit ${money(a.targetMonthlyBenefitCents)}/month; current gap ${money(a.gapCents)}/month ` +
+    `(${money(a.annualGapCents)}/year). Savings cover ${a.runwayMonths} months of expenses. Status: ${a.status}. ` +
+    `Best-scoring sample policy: ${best.policy.name} (${best.score}/100).`;
+  document.getElementById("warnings").innerHTML =
+    a.warnings.map((w) => `<p class="warn">⚠ ${w}</p>`).join("");
+  const rows = data.comparison.map((c) => {
+    const payout24 = c.payouts.find((p) => p.disabilityMonths === 24).payoutCents;
+    return `<tr class="${c.isBest ? "best" : ""}">
+      <th scope="row">${c.rank}${c.isBest ? " (best)" : ""}</th>
+      <td>${c.policy.name}</td>
+      <td>${money(c.payableMonthlyCents)}/mo</td>
+      <td>${c.effectiveReplacementPercent}% of income${c.meetsTarget ? " (meets target)" : ""}</td>
+      <td>${c.policy.eliminationDays} days — ${c.waitingShortfallCents > 0 ? "savings short " + money(c.waitingShortfallCents) : "savings cover it"}</td>
+      <td>${c.policy.benefitYears} years</td>
+      <td>${money(c.policy.monthlyPremiumCents)}/mo</td>
+      <td>${money(payout24)}</td>
+      <td>${c.score}/100</td></tr>`;
+  }).join("");
+  document.getElementById("results").innerHTML = `
+    <table>
+      <caption>Sample policies ranked by transparent score (target 40 · wait readiness 25 · benefit period 20 · cost 15)</caption>
+      <thead><tr><th scope="col">Rank</th><th scope="col">Policy</th><th scope="col">Monthly benefit</th>
+      <th scope="col">Replaces</th><th scope="col">Elimination wait</th><th scope="col">Benefit period</th>
+      <th scope="col">Premium</th><th scope="col">Payout if disabled 24 months</th><th scope="col">Score</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+fields.forEach((f) => document.getElementById(f).addEventListener("input", refresh));
+refresh();
+</script>
+</body>
+</html>
