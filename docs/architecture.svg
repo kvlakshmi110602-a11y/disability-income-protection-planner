@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="340" viewBox="0 0 980 340" role="img" aria-label="Architecture flowchart for Disability Income Protection Planner">
+  <rect width="980" height="340" fill="#f6f4ef"/>
+  <text x="30" y="42" font-family="sans-serif" font-size="24" font-weight="bold" fill="#16130e">Disability Income Protection Planner — flow</text>
+  <g font-family="sans-serif" font-size="15" fill="#16130e">
+    <rect x="30" y="80" width="200" height="90" fill="#ffffff" stroke="#16130e" stroke-width="2"/>
+    <text x="48" y="112" font-weight="bold">Profile inputs</text>
+    <text x="48" y="136">income · expenses</text>
+    <text x="48" y="156">savings · existing cover</text>
+
+    <rect x="290" y="80" width="200" height="90" fill="#ffffff" stroke="#16130e" stroke-width="2"/>
+    <text x="308" y="112" font-weight="bold">Gap analysis</text>
+    <text x="308" y="136">target % · gap $/mo</text>
+    <text x="308" y="156">runway · status</text>
+
+    <rect x="550" y="80" width="200" height="90" fill="#ffffff" stroke="#16130e" stroke-width="2"/>
+    <text x="568" y="112" font-weight="bold">Policy engine</text>
+    <text x="568" y="136">cap · 80% total cap</text>
+    <text x="568" y="156">wait cost · payouts</text>
+
+    <rect x="800" y="80" width="150" height="90" fill="#c8102e"/>
+    <text x="818" y="112" font-weight="bold" fill="#ffffff">Ranked plans</text>
+    <text x="818" y="136" fill="#ffffff">score /100</text>
+    <text x="818" y="156" fill="#ffffff">best highlighted</text>
+
+    <rect x="550" y="220" width="200" height="80" fill="#ffffff" stroke="#16130e" stroke-width="2"/>
+    <text x="568" y="250" font-weight="bold">Node.js REST API</text>
+    <text x="568" y="274">/api/compare · scenarios</text>
+
+    <rect x="290" y="220" width="200" height="80" fill="#ffffff" stroke="#16130e" stroke-width="2"/>
+    <text x="308" y="250" font-weight="bold">React / TypeScript UI</text>
+    <text x="308" y="274">accessible table</text>
+
+    <rect x="30" y="220" width="200" height="80" fill="#ffffff" stroke="#16130e" stroke-width="2"/>
+    <text x="48" y="250" font-weight="bold">Tests (14)</text>
+    <text x="48" y="274">node --test, hand-checked</text>
+  </g>
+  <g stroke="#16130e" stroke-width="2" fill="none">
+    <path d="M230 125 H282"/><path d="M490 125 H542"/><path d="M750 125 H792"/>
+    <path d="M875 170 V260 H758"/>
+    <path d="M550 260 H498"/><path d="M290 260 H238"/>
+  </g>
+  <g fill="#16130e">
+    <path d="M282 125 l-10 -5 v10 z"/><path d="M542 125 l-10 -5 v10 z"/><path d="M792 125 l-10 -5 v10 z"/>
+    <path d="M758 260 l10 -5 v10 z"/><path d="M498 260 l10 -5 v10 z"/><path d="M238 260 l10 -5 v10 z"/>
+  </g>
+</svg>
